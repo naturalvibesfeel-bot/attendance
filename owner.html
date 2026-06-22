@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Owner Panel</title>
+
+<link rel="stylesheet" href="../style.css">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h1>
+OWNER PANEL
+</h1>
+
+
+</header>
+
+
+
+<div class="card">
+
+
+<h2 id="summary">
+
+</h2>
+
+
+
+<div id="ownerForm">
+
+
+<button onclick="showAddForm()">
+
+Add Attendance
+
+</button>
+
+
+</div>
+
+
+
+<div id="records">
+
+</div>
+
+
+</div>
+
+
+
+<script src="../script.js"></script>
+
+
+
+<script>
+
+
+let password = prompt("Enter Owner Password");
+
+
+if(password !== "Infra2026"){
+
+
+document.body.innerHTML =
+"<h1>Access Denied</h1>";
+
+
+}
+
+else{
+
+
+loadOwnerData();
+
+
+}
+
+
+
+
+function showAddForm(){
+
+
+
+document.getElementById("ownerForm").innerHTML = `
+
+
+
+<input id="ownerName"
+placeholder="Employee Name">
+
+
+<select id="ownerZone">
+
+
+<option>Zone 1</option>
+
+<option>Zone 2</option>
+
+<option>Zone 3</option>
+
+<option>Zone 4</option>
+
+<option>Zone 5</option>
+
+
+</select>
+
+
+
+<label>
+
+<input type="radio"
+name="ownerStatus"
+value="Present"
+checked>
+
+Present
+
+</label>
+
+
+
+<label>
+
+<input type="radio"
+name="ownerStatus"
+value="Absent">
+
+Absent
+
+</label>
+
+
+
+<br><br>
+
+
+<button onclick="ownerSave()">
+
+Submit Anytime
+
+</button>
+
+
+`;
+
+
+
+}
+
+
+
+
+
+
+function ownerSave(){
+
+
+
+let data =
+JSON.parse(localStorage.getItem("attendance"))
+|| [];
+
+
+
+let record={
+
+
+id:Date.now(),
+
+
+name:
+document.getElementById("ownerName").value,
+
+
+zone:
+document.getElementById("ownerZone").value,
+
+
+status:
+document.querySelector(
+'input[name="ownerStatus"]:checked'
+).value,
+
+
+time:
+new Date().toLocaleString(),
+
+
+submittedBy:"OWNER"
+
+
+
+};
+
+
+
+data.push(record);
+
+
+
+localStorage.setItem(
+
+"attendance",
+
+JSON.stringify(data)
+
+);
+
+
+
+alert("Owner Attendance Added");
+
+
+loadOwnerData();
+
+
+}
+
+
+
+
+
+
+
+function loadOwnerData(){
+
+
+
+let data =
+JSON.parse(localStorage.getItem("attendance"))
+|| [];
+
+
+
+let present =
+data.filter(
+x=>x.status=="Present"
+).length;
+
+
+
+let absent =
+data.filter(
+x=>x.status=="Absent"
+).length;
+
+
+
+document.getElementById("summary").innerHTML =
+
+`
+
+Total Present : ${present}
+
+<br>
+
+Total Absent : ${absent}
+
+`;
+
+
+
+
+
+let box =
+document.getElementById("records");
+
+
+box.innerHTML="";
+
+
+
+data.forEach(x=>{
+
+
+box.innerHTML +=
+
+
+
+`
+
+<div class="card">
+
+
+<p>
+<b>Name:</b> ${x.name}
+</p>
+
+
+<p>
+<b>Zone:</b> ${x.zone}
+</p>
+
+
+<p>
+<b>Status:</b> ${x.status}
+</p>
+
+
+<p>
+<b>Time:</b> ${x.time}
+</p>
+
+
+<p>
+<b>Submitted:</b> ${x.submittedBy}
+</p>
+
+
+
+<button onclick="deleteAttendance(${x.id})">
+
+Delete Wrong Entry
+
+</button>
+
+
+</div>
+
+
+`;
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+function deleteAttendance(id){
+
+
+
+let data =
+JSON.parse(localStorage.getItem("attendance"))
+|| [];
+
+
+
+data =
+data.filter(
+x=>x.id != id
+);
+
+
+
+localStorage.setItem(
+
+"attendance",
+
+JSON.stringify(data)
+
+);
+
+
+
+loadOwnerData();
+
+
+}
+
+
+
+</script>
+
+
+
+</body>
+
+</html>
